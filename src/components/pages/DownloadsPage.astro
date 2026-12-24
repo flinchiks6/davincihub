@@ -1,0 +1,56 @@
+---
+import DistroIcon from "../DistroIcon.astro";
+import LogoMark from "../LogoMark.astro";
+import { DOWNLOADS_PAGE, REPOS, SYSTEMS, UI, url, type Lang } from "../../i18n/content";
+
+const { lang } = Astro.props as { lang: Lang };
+const p = DOWNLOADS_PAGE[lang];
+const ui = UI[lang];
+const byId = (id: string) => SYSTEMS.find((s) => s.id === id)!;
+---
+<section class="page-head">
+  <div class="wrap-wide">
+    <span class="eyebrow" data-reveal>{p.eyebrow}</span>
+    <h1 class="h-page" data-split>{p.titleTop} <span class="grad-text">{p.titleBottom}</span></h1>
+    <p class="lead-text" data-reveal>{p.lead}</p>
+  </div>
+</section>
+
+<section class="wrap-wide">
+  <div class="dl-list">
+    {p.items.map((item) => {
+      const s = byId(item.system);
+      return (
+        <article class="dl-item" data-reveal>
+          <span class:list={["dl-icon", s.id]}><DistroIcon name={s.id === "ubuntu" ? "ubuntu" : "arch"} /></span>
+          <div>
+            <h3>{s.name}</h3>
+            <p class="dl-meta">{item.meta} · v{s.version} · {s.archiveSize}</p>
+          </div>
+          <div class="dl-actions">
+            <a class:list={["btn", "btn-sm", s.id === "ubuntu" ? "btn-ubuntu" : "btn-arch"]} href={s.release} target="_blank" rel="noopener">{p.openRelease} ↗</a>
+            <a class="btn btn-ghost btn-sm" href={s.releases} target="_blank" rel="noopener">{p.openReleases}</a>
+            <a class="btn btn-ghost btn-sm" href={url(lang, `systems/${s.id}/`)}>{ui.readMore}</a>
+          </div>
+        </article>
+      );
+    })}
+
+    <article class="dl-item" data-reveal>
+      <span class="dl-icon hub"><LogoMark class="dl-hub-mark" /></span>
+      <div>
+        <h3>DavinciHUB Installer</h3>
+        <p class="dl-meta">{p.installerMeta}</p>
+      </div>
+      <div class="dl-actions">
+        <a class="btn btn-primary btn-sm" href={REPOS.installerLatest} target="_blank" rel="noopener">{p.latest} ↗</a>
+        <a class="btn btn-ghost btn-sm" href={REPOS.installer} target="_blank" rel="noopener">{ui.source}</a>
+      </div>
+    </article>
+  </div>
+
+  <div class="callout note" data-reveal style="margin-bottom:110px;max-width:760px">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg>
+    <p><strong>{p.checkNoteTitle}.</strong> {p.checkNote}</p>
+  </div>
+</section>

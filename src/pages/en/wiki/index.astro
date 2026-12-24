@@ -1,0 +1,8 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import WikiPage from "../../../components/pages/WikiPage.astro";
+import { WIKI_INDEX } from "../../../i18n/content";
+---
+<BaseLayout lang="en" title="Wiki" description={WIKI_INDEX.en.lead} active="wiki">
+  <WikiPage lang="en" />
+</BaseLayout>

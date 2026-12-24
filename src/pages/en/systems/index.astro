@@ -1,0 +1,8 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import SystemsPage from "../../../components/pages/SystemsPage.astro";
+import { SYSTEMS_PAGE } from "../../../i18n/content";
+---
+<BaseLayout lang="en" title="Systems" description={SYSTEMS_PAGE.en.lead} active="systems">
+  <SystemsPage lang="en" />
+</BaseLayout>

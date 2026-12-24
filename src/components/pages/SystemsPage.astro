@@ -1,0 +1,39 @@
+---
+import SystemCard from "../SystemCard.astro";
+import { SYSTEMS, SYSTEMS_PAGE, UI, url, type Lang } from "../../i18n/content";
+
+const { lang } = Astro.props as { lang: Lang };
+const p = SYSTEMS_PAGE[lang];
+const ui = UI[lang];
+---
+<section class="page-head">
+  <div class="wrap-wide">
+    <span class="eyebrow" data-reveal>{p.eyebrow}</span>
+    <h1 class="h-page" data-split>{p.titleTop} <span class="grad-text">{p.titleBottom}</span></h1>
+    <p class="lead-text" data-reveal>{p.lead}</p>
+  </div>
+</section>
+
+<section class="wrap-wide" style="padding-bottom:28px">
+  <div class="sys-grid">
+    {SYSTEMS.map((s) => <SystemCard system={s} lang={lang} />)}
+  </div>
+
+  <div class="planned-card" data-reveal style="margin-top:18px">
+    <div>
+      <h3>{p.plannedTitle}</h3>
+      <p>{p.plannedText}</p>
+    </div>
+    <div class="planned-chips">
+      {p.plannedItems.map((item) => <span class="pill pill-planned"><i></i>{item}</span>)}
+    </div>
+  </div>
+
+  <div class="panel" data-reveal style="margin-top:18px;margin-bottom:96px">
+    <h2>{p.noteTitle}</h2>
+    <p>{p.noteText}</p>
+    <p style="margin-top:18px">
+      <a class="btn btn-ghost btn-sm" href={url(lang, "wiki/troubleshooting/")}>{ui.navWiki}: {lang === "ru" ? "известные проблемы" : "known issues"}<span aria-hidden="true">→</span></a>
+    </p>
+  </div>
+</section>

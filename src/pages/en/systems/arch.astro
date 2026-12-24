@@ -1,0 +1,9 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import SystemPage from "../../../components/pages/SystemPage.astro";
+import { systemById } from "../../../i18n/content";
+const system = systemById("arch");
+---
+<BaseLayout lang="en" title={system.name} description={system.text.en.lead} active="systems">
+  <SystemPage system={system} lang="en" />
+</BaseLayout>

@@ -1,0 +1,173 @@
+---
+import SystemCard from "../SystemCard.astro";
+import LogoMark from "../LogoMark.astro";
+import DistroIcon from "../DistroIcon.astro";
+import { ARTICLES } from "../../i18n/wiki";
+import { BASE, HOME, REPOS, SYSTEMS, UI, url, type Lang } from "../../i18n/content";
+
+const { lang } = Astro.props as { lang: Lang };
+const h = HOME[lang];
+const ui = UI[lang];
+const tickerItems = [...h.ticker, ...h.ticker];
+---
+<!-- HERO -->
+<section class="hero" data-parallax-area>
+  <div class="hero-grid-lines" aria-hidden="true"></div>
+  <div class="watermark" aria-hidden="true">DAVINCI</div>
+  <div class="wrap-wide hero-grid">
+    <div>
+      <span class="eyebrow" data-reveal>{h.eyebrow}</span>
+      <h1 class="h-display" data-split>
+        {h.titleTop}<br /><span class="grad-text">{h.titleBottom}</span>
+      </h1>
+      <p class="lead-text" data-reveal>{h.lead}</p>
+      <div class="hero-actions" data-reveal>
+        <a class="btn btn-primary" href={url(lang, "systems/")}>{h.ctaSystems}<span class="arr" aria-hidden="true">↗</span></a>
+        <a class="btn btn-ghost" href={url(lang, "wiki/")}>{h.ctaDocs}<span aria-hidden="true">→</span></a>
+      </div>
+      <dl class="hero-stats" data-reveal>
+        {h.stats.map(([value, label]) => (
+          <div><dt class="sr-only">{label}</dt><dd><b>{value}</b><span>{label}</span></dd></div>
+        ))}
+      </dl>
+    </div>
+
+    <div class="hero-art">
+      <div class="art-glow" aria-hidden="true"></div>
+      <div class="art-ring" aria-hidden="true"></div>
+      <img data-float src={BASE + "images/phone-hero.webp"} alt="Xiaomi Mi 9T — белый перламутровый арт-объект с выдвижной камерой" width="1200" height="1800" fetchpriority="high" />
+      <a class="float-chip chip-ubuntu" href={url(lang, "systems/ubuntu/")} data-reveal>
+        <DistroIcon name="ubuntu" class="fc-ubuntu" />
+        <span>Ubuntu-Davinci<small>24.04 LTS · GNOME</small></span>
+      </a>
+      <a class="float-chip chip-arch" href={url(lang, "systems/arch/")} data-reveal>
+        <DistroIcon name="arch" class="fc-arch" />
+        <span>Arch-Davinci<small>ARM · KDE Plasma</small></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span>{tickerItems.join(" ")}</span>
+    <span>{tickerItems.join(" ")}</span>
+  </div>
+</div>
+
+<!-- INTRO -->
+<section class="section">
+  <div class="wrap-wide intro-grid">
+    <div data-reveal>
+      <div class="kicker">{h.introKicker}</div>
+      <h2>{h.introTitle}</h2>
+      <p class="intro-text">{h.introText}</p>
+    </div>
+    <div class="feat-list">
+      {h.introFeatures.map(([title, text], i) => (
+        <div class="feat-item" data-reveal>
+          <span class="feat-num">/0{i + 1}</span>
+          <div><h3>{title}</h3><p>{text}</p></div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- SYSTEMS -->
+<section class="section" style="padding-top:0">
+  <div class="wrap-wide">
+    <div class="section-head" data-reveal>
+      <div>
+        <div class="kicker">{h.systemsKicker}</div>
+        <h2>{h.systemsTitle}</h2>
+      </div>
+      <p class="side-text">{h.systemsText}</p>
+    </div>
+    <div class="sys-grid">
+      {SYSTEMS.map((s) => <SystemCard system={s} lang={lang} />)}
+    </div>
+    <div class="planned-card" data-reveal>
+      <div>
+        <h3>{h.plannedTitle}</h3>
+        <p>{h.plannedText}</p>
+      </div>
+      <span class="pill pill-planned"><i></i>{h.plannedBadge}</span>
+    </div>
+  </div>
+</section>
+
+<!-- CAPABILITIES -->
+<section class="section cap-section">
+  <div class="wrap-wide">
+    <div class="section-head" data-reveal>
+      <div>
+        <div class="kicker">{h.capsKicker}</div>
+        <h2>{h.capsTitle}</h2>
+      </div>
+    </div>
+    <div class="cap-grid">
+      {h.caps.map(([title, text], i) => (
+        <div class="cap-cell" data-reveal>
+          <span class="cap-num">0{i + 1}</span>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- DOCS TEASER -->
+<section class="section" style="padding-top:0">
+  <div class="wrap-wide">
+    <div class="section-head" data-reveal>
+      <div>
+        <div class="kicker">{h.docsKicker}</div>
+        <h2>{h.docsTitle}</h2>
+      </div>
+      <p class="side-text">{h.docsText}</p>
+    </div>
+    <div class="wiki-grid">
+      {ARTICLES.map((a, i) => (
+        <a class="wiki-card" href={url(lang, `wiki/${a.slug}/`)} data-reveal>
+          <span class="wc-kicker"><span>Wiki / 0{i + 1}</span><span>{a.text[lang].kicker}</span></span>
+          <h3>{a.text[lang].title}</h3>
+          <p>{a.text[lang].intro}</p>
+          <span class="wc-link">{ui.readMore}<span class="arr" aria-hidden="true">↗</span></span>
+        </a>
+      ))}
+    </div>
+    <div style="margin-top:26px" data-reveal>
+      <a class="btn btn-ghost" href={url(lang, "wiki/")}>{h.docsCta}<span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- INSTALLER BAND -->
+<section class="section" style="padding-top:0">
+  <div class="wrap-wide">
+    <div class="installer-band" data-reveal>
+      <LogoMark class="band-mark" />
+      <div>
+        <h3>{h.installerTitle}</h3>
+        <p>{h.installerText}</p>
+      </div>
+      <a class="btn btn-primary" href={REPOS.installerLatest} target="_blank" rel="noopener">{h.installerCta}<span class="arr" aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <div class="cta-glow" aria-hidden="true"></div>
+  <div class="wrap" data-reveal>
+    <h2>{h.finalTitle}</h2>
+    <p>{h.finalText}</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href={url(lang, "systems/")}>{h.finalCta}<span class="arr" aria-hidden="true">↗</span></a>
+      <a class="btn btn-ghost" href={url(lang, "downloads/")}>{ui.navDownloads}<span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>

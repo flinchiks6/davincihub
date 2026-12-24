@@ -1,0 +1,31 @@
+---
+import DistroIcon from "./DistroIcon.astro";
+import { BASE, UI, url, type Lang, type SystemInfo } from "../i18n/content";
+
+const { system, lang } = Astro.props as { system: SystemInfo; lang: Lang };
+const ui = UI[lang];
+const s = system.text[lang];
+const statusLabel = system.statusKind === "available" ? ui.statusAvailable : ui.statusExperimental;
+const distroName = system.id === "ubuntu" ? "ubuntu" : "arch";
+---
+<article class:list={["sys-card", system.id]} data-reveal>
+  <div class="sys-media">
+    <img src={BASE + system.image} alt={`${system.name} — Xiaomi Mi 9T`} loading="lazy" width="1200" height="1800" />
+  </div>
+  <div class="sys-body">
+    <div class="sys-top">
+      <span class="sys-logo"><DistroIcon name={distroName} />{system.short} · {system.de}</span>
+      <span class:list={["pill", system.statusKind === "available" ? `pill-${system.id}` : `pill-${system.id}`]}><i></i>{statusLabel}</span>
+    </div>
+    <h3>{system.name}</h3>
+    <p class="sys-tag">{s.tagline}</p>
+    <p>{s.lead}</p>
+    <div class="sys-meta-row">
+      <span>v{system.version}</span>
+      <span>ARM64</span>
+      <span>Linux {system.kernel}</span>
+      <span>{system.archiveSize}</span>
+    </div>
+    <a class="sys-link" href={url(lang, `systems/${system.id}/`)}>{ui.readMore} <span class="arr" aria-hidden="true">↗</span></a>
+  </div>
+</article>

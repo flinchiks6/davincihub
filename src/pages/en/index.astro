@@ -1,0 +1,8 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import HomePage from "../../components/pages/HomePage.astro";
+import { HOME } from "../../i18n/content";
+---
+<BaseLayout lang="en" title={HOME.en.titleTop + " " + HOME.en.titleBottom} description={HOME.en.lead} active="home" page="home">
+  <HomePage lang="en" />
+</BaseLayout>
