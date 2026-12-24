@@ -1,0 +1,6 @@
+---
+const base=import.meta.env.BASE_URL;
+const {active=""}=Astro.props;
+const items=[["Главная",base,"home"],["Прошивки",base+"systems/","systems"],["Загрузки",base+"downloads/","downloads"],["Wiki",base+"wiki/","wiki"]];
+---
+<header class="site-header"><div class="nav"><a class="brand" href={base}><span class="mark">d<b>.</b></span>DavinciHUB</a><nav class="links">{items.map(([label,href,key])=><a href={href} style={active===key?"color:white":""}>{label}</a>)}</nav><a class="gh" href="https://github.com/flinchiks6/davincihub">GitHub ↗</a></div></header>
