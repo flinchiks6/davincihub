@@ -575,13 +575,41 @@ img { user-select: none; }
   .dl-item { grid-template-columns: auto 1fr; }
   .dl-item .dl-actions { grid-column: 1 / -1; justify-content: flex-start; }
 }
+@media (max-width: 640px) {
+  .h-display { font-size: clamp(33px, 9.6vw, 44px); line-height: 1.06; }
+  .h-page { font-size: clamp(29px, 8.6vw, 40px); }
+  .section-head h2, .intro-grid h2, .final-cta h2 { font-size: clamp(26px, 7.4vw, 34px); }
+  .hero { padding: 118px 0 56px; }
+  .watermark { font-size: 74px; top: 92px; }
+  .hero-art { max-width: 300px; }
+  .sys-hero-art { max-width: 320px; }
+  .sys-hero { padding: 112px 0 44px; }
+  .page-head, .article-head { padding-top: 116px; }
+  .section { padding: 58px 0; }
+  .hero-stats { margin-top: 38px; }
+  .hero-stats b { font-size: 18px; }
+  .chip-ubuntu { top: 6%; }
+  .chip-arch { bottom: 6%; }
+  .lang-switch a { padding: 7px 13px; }
+  .mobile-menu summary { width: 44px; height: 44px; }
+  .nav-links a, .mobile-panel > a { min-height: 44px; display: flex; align-items: center; }
+  .codeblock code { font-size: 11.8px; }
+  .codeblock pre { padding: 16px; }
+  .toc a { padding: 10px 12px; font-size: 14px; }
+  .btn { min-height: 48px; }
+  .btn-sm { min-height: 42px; }
+}
 @media (max-width: 560px) {
   .footer-grid { grid-template-columns: 1fr; gap: 30px; padding: 48px 0 34px; }
   .installer-band { grid-template-columns: 1fr; padding: 30px 26px; }
-  .sys-card .sys-media { height: 280px; }
+  .sys-card .sys-media { height: 260px; }
   .panel { padding: 24px 20px; }
   .hero-actions .btn, .page-head-actions .btn { flex: 1; justify-content: center; }
   .float-chip { padding: 8px 11px; font-size: 11px; }
+  .sys-body { padding: 22px 20px 24px; }
+  .sys-body h3 { font-size: 26px; }
+  .dl-item { padding: 20px; gap: 16px; }
+  .steps li { padding-left: 50px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
