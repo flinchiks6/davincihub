@@ -1,0 +1,15 @@
+---
+import {ClientRouter} from "astro:transitions";
+import Header from "../components/Header.astro";
+import "../styles/global.css";
+const {title="DavinciHUB",active="",page="inner"}=Astro.props;
+---
+<!doctype html><html lang="ru"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#09090d"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet"/><title>{title} — DavinciHUB</title><ClientRouter/></head><body data-page={page}><div class="ambient one"></div><div class="ambient two"></div><Header active={active}/><main><slot/></main><footer class="footer"><div class="footer-in"><span>DavinciHUB · Made for davinci</span><a href="https://github.com/flinchiks6/davincihub">GitHub ↗</a></div></footer>
+<script>
+import {gsap} from "gsap";import {SplitText} from "gsap/SplitText";import Lenis from "lenis";gsap.registerPlugin(SplitText);
+let lenis;let split;
+function clean(){split?.revert();split=undefined;if(lenis){lenis.destroy();lenis=undefined;}}
+function start(){clean();if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(document.body.dataset.page==="home"){lenis=new Lenis({duration:1.05,smoothWheel:true});function raf(t){lenis?.raf(t);requestAnimationFrame(raf)}requestAnimationFrame(raf)}
+const h=document.querySelector("[data-split]");if(h){split=new SplitText(h,{type:"words"});gsap.from(split.words,{yPercent:110,opacity:0,stagger:.07,duration:.85,ease:"power3.out"})}gsap.fromTo("[data-reveal]",{y:22,opacity:0},{y:0,opacity:1,duration:.7,stagger:.08,ease:"power2.out",clearProps:"all"});gsap.fromTo(".device",{y:25,opacity:0,rotate:2},{y:0,opacity:1,rotate:-7,duration:1,ease:"power3.out"});}
+document.addEventListener("astro:before-swap",clean);document.addEventListener("astro:page-load",start);start();
+</script></body></html>
