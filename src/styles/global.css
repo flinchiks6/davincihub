@@ -380,6 +380,15 @@ img { user-select: none; }
 .panel p:last-child { margin-bottom: 0; }
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding-bottom: 96px; }
 
+/* Anti-blowout: long code lines must never force grids wider than the viewport */
+.hero-grid > *, .sys-hero-grid > *, .intro-grid > *, .sys-grid > *, .wiki-grid > *,
+.cap-grid > *, .two-col > *, .detail-stack > *, .article-layout > *, .footer-grid > *,
+.dl-list > *, .hw-row > *, .meta-row > *, .dl-item > *, .feat-item > *, .installer-band > * {
+  min-width: 0;
+}
+.codeblock, .codeblock pre { max-width: 100%; }
+.article-body, .panel, .sys-body { min-width: 0; }
+
 /* release meta table */
 .meta-list { margin: 0; }
 .meta-row { display: grid; grid-template-columns: 170px 1fr; gap: 18px; padding: 13px 2px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
@@ -550,12 +559,12 @@ img { user-select: none; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1020px) {
-  .hero-grid, .sys-hero-grid, .intro-grid { grid-template-columns: 1fr; }
+  .hero-grid, .sys-hero-grid, .intro-grid { grid-template-columns: minmax(0, 1fr); }
   .hero-art { order: -1; max-width: 352px; margin-inline: auto; width: 100%; }
   .sys-hero-art { order: -1; max-width: 380px; margin-inline: auto; width: 100%; }
   .hero { padding-top: 132px; }
   .sys-hero { padding-top: 120px; }
-  .article-layout { grid-template-columns: 1fr; gap: 0; }
+  .article-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .toc { position: static; margin-bottom: 30px; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .installer-band { grid-template-columns: auto 1fr; }
@@ -564,14 +573,14 @@ img { user-select: none; }
 @media (max-width: 820px) {
   .nav-links, .nav-gh { display: none; }
   .mobile-menu { display: block; }
-  .sys-grid, .wiki-grid, .cap-grid, .two-col { grid-template-columns: 1fr; }
+  .sys-grid, .wiki-grid, .cap-grid, .two-col { grid-template-columns: minmax(0, 1fr); }
   .hero-stats { grid-template-columns: 1fr 1fr; gap: 20px 0; }
   .hero-stats div:nth-child(3) { border-left: 0; padding-left: 0; }
   .section-head { flex-direction: column; align-items: flex-start; }
   .chip-ubuntu { left: 0; } .chip-arch { right: 0; }
   .hw-row { grid-template-columns: 20px 1fr; }
   .hw-note { grid-column: 1 / -1; padding-left: 34px; margin-top: -6px; }
-  .meta-row { grid-template-columns: 1fr; gap: 4px; }
+  .meta-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .dl-item { grid-template-columns: auto 1fr; }
   .dl-item .dl-actions { grid-column: 1 / -1; justify-content: flex-start; }
 }
@@ -600,8 +609,8 @@ img { user-select: none; }
   .btn-sm { min-height: 42px; }
 }
 @media (max-width: 560px) {
-  .footer-grid { grid-template-columns: 1fr; gap: 30px; padding: 48px 0 34px; }
-  .installer-band { grid-template-columns: 1fr; padding: 30px 26px; }
+  .footer-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; padding: 48px 0 34px; }
+  .installer-band { grid-template-columns: minmax(0, 1fr); padding: 30px 26px; }
   .sys-card .sys-media { height: 260px; }
   .panel { padding: 24px 20px; }
   .hero-actions .btn, .page-head-actions .btn { flex: 1; justify-content: center; }
