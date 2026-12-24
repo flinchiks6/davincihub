@@ -1,0 +1,33 @@
+---
+import { ARTICLES } from "../../i18n/wiki";
+import { UI, WIKI_INDEX, url, type Lang } from "../../i18n/content";
+
+const { lang } = Astro.props as { lang: Lang };
+const p = WIKI_INDEX[lang];
+const ui = UI[lang];
+---
+<section class="page-head">
+  <div class="wrap-wide">
+    <span class="eyebrow" data-reveal>{p.eyebrow}</span>
+    <h1 class="h-page" data-split>{p.titleTop} <span class="grad-text">{p.titleBottom}</span></h1>
+    <p class="lead-text" data-reveal>{p.lead}</p>
+  </div>
+</section>
+
+<section class="wrap-wide" style="padding-bottom:110px">
+  <div class="wiki-grid">
+    {ARTICLES.map((a, i) => (
+      <a class="wiki-card" href={url(lang, `wiki/${a.slug}/`)} data-reveal>
+        <span class="wc-kicker"><span>0{i + 1} / 04</span><span>{a.text[lang].kicker}</span></span>
+        <h3>{a.text[lang].title}</h3>
+        <p>{a.text[lang].intro}</p>
+        <span class="wc-link">{p.readGuide}<span class="arr" aria-hidden="true">↗</span></span>
+      </a>
+    ))}
+  </div>
+  <div class="callout note" data-reveal style="margin-top:26px;max-width:720px">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg>
+    <p>{p.beforeBegin} <a href={url(lang, "wiki/preparation/")} style="color:#fff;font-weight:600">{ARTICLES[0].text[lang].title} →</a></p>
+  </div>
+  <span class="sr-only">{ui.navWiki}</span>
+</section>

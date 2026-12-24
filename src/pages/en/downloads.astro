@@ -1,0 +1,8 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import DownloadsPage from "../../components/pages/DownloadsPage.astro";
+import { DOWNLOADS_PAGE } from "../../i18n/content";
+---
+<BaseLayout lang="en" title="Downloads" description={DOWNLOADS_PAGE.en.lead} active="downloads">
+  <DownloadsPage lang="en" />
+</BaseLayout>

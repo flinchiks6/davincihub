@@ -1,0 +1,13 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import WikiArticlePage from "../../../components/pages/WikiArticlePage.astro";
+import { ARTICLES } from "../../../i18n/wiki";
+
+export function getStaticPaths() {
+  return ARTICLES.map((article) => ({ params: { slug: article.slug }, props: { article } }));
+}
+const { article } = Astro.props;
+---
+<BaseLayout lang="en" title={article.text.en.title} description={article.text.en.intro} active="wiki">
+  <WikiArticlePage article={article} lang="en" />
+</BaseLayout>

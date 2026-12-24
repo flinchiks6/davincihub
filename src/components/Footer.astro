@@ -1,0 +1,53 @@
+---
+import LogoMark from "./LogoMark.astro";
+import DistroIcon from "./DistroIcon.astro";
+import { REPOS, UI, url, type Lang } from "../i18n/content";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = UI[lang];
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap-wide footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href={url(lang)}>
+        <LogoMark class="brand-mark" />
+        <span class="brand-word">Davinci<b>HUB</b></span>
+      </a>
+      <p>{t.footerTagline}</p>
+      <span class="device-chip"><i></i>davinci · Xiaomi Mi 9T</span>
+    </div>
+
+    <nav class="footer-col" aria-label={t.footerNav}>
+      <h3>{t.footerNav}</h3>
+      <a href={url(lang)}>{t.navHome}</a>
+      <a href={url(lang, "systems/")}>{t.navSystems}</a>
+      <a href={url(lang, "downloads/")}>{t.navDownloads}</a>
+      <a href={url(lang, "wiki/")}>{t.navWiki}</a>
+    </nav>
+
+    <nav class="footer-col" aria-label={t.footerSystems}>
+      <h3>{t.footerSystems}</h3>
+      <a href={url(lang, "systems/ubuntu/")}><DistroIcon name="ubuntu" class="footer-distro ubuntu" />Ubuntu-Davinci</a>
+      <a href={url(lang, "systems/arch/")}><DistroIcon name="arch" class="footer-distro arch" />Arch-Davinci</a>
+      <a href={url(lang, "downloads/")}>{t.navDownloads}</a>
+    </nav>
+
+    <nav class="footer-col" aria-label={t.footerProject}>
+      <h3>{t.footerProject}</h3>
+      <a href={REPOS.site} target="_blank" rel="noopener">DavinciHUB ↗</a>
+      <a href={REPOS.installer} target="_blank" rel="noopener">DavinciHUB Installer ↗</a>
+      <a href={REPOS.ubuntu} target="_blank" rel="noopener">Ubuntu-Davinci ↗</a>
+      <a href={REPOS.arch} target="_blank" rel="noopener">Arch-Davinci ↗</a>
+    </nav>
+  </div>
+
+  <div class="wrap-wide footer-disclaimer">
+    <p>{t.footerDisclaimer}</p>
+  </div>
+
+  <div class="wrap-wide footer-bottom">
+    <span>© {year} DavinciHUB · {t.footerMade}</span>
+    <span class="footer-code">SM7150 · ARM64 · Linux</span>
+  </div>
+</footer>

@@ -1,15 +1,200 @@
 ---
-import {ClientRouter} from "astro:transitions";
+import { ClientRouter } from "astro:transitions";
 import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { BASE, type Lang } from "../i18n/content";
 import "../styles/global.css";
-const {title="DavinciHUB",active="",page="inner"}=Astro.props;
+
+const {
+  lang = "ru",
+  title = "",
+  description = "",
+  active = "",
+  page = "inner",
+} = Astro.props as {
+  lang?: Lang;
+  title?: string;
+  description?: string;
+  active?: string;
+  page?: string;
+};
+
+const fullTitle = title ? `${title} — DavinciHUB` : "DavinciHUB";
+const ogImage = new URL(BASE + "images/phone-hero.webp", Astro.site ?? "https://flinchiks6.github.io").href;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://flinchiks6.github.io").href;
 ---
-<!doctype html><html lang="ru"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#09090d"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet"/><title>{title} — DavinciHUB</title><ClientRouter/></head><body data-page={page}><div class="ambient one"></div><div class="ambient two"></div><Header active={active}/><main><slot/></main><footer class="footer"><div class="footer-in"><span>DavinciHUB · Made for davinci</span><a href="https://github.com/flinchiks6/davincihub">GitHub ↗</a></div></footer>
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#090909" />
+  <title>{fullTitle}</title>
+  {description && <meta name="description" content={description} />}
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="DavinciHUB" />
+  <meta property="og:title" content={fullTitle} />
+  {description && <meta property="og:description" content={description} />}
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:locale" content={lang === "ru" ? "ru_RU" : "en_US"} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href={BASE + "favicon.svg"} />
+  <link rel="icon" type="image/png" sizes="32x32" href={BASE + "favicon-32.png"} />
+  <link rel="apple-touch-icon" sizes="180x180" href={BASE + "apple-touch-icon.png"} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <ClientRouter />
+</head>
+<body data-page={page} data-lang={lang}>
+  <div class="ambient ambient-a" aria-hidden="true"></div>
+  <div class="ambient ambient-b" aria-hidden="true"></div>
+  <Header lang={lang} active={active} />
+  <main id="main"><slot /></main>
+  <Footer lang={lang} />
+
 <script>
-import {gsap} from "gsap";import {SplitText} from "gsap/SplitText";import Lenis from "lenis";gsap.registerPlugin(SplitText);
-let lenis;let split;let rafId=0;
-function clean(){if(rafId)cancelAnimationFrame(rafId);rafId=0;split?.revert();split=undefined;if(lenis){lenis.destroy();lenis=undefined;}}
-function start(){clean();if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(document.body.dataset.page==="home"){lenis=new Lenis({duration:1.05,smoothWheel:true});function raf(t){if(!lenis)return;lenis.raf(t);rafId=requestAnimationFrame(raf)}rafId=requestAnimationFrame(raf)}
-const h=document.querySelector("[data-split]");if(h){split=new SplitText(h,{type:"words"});gsap.from(split.words,{yPercent:110,opacity:0,stagger:.07,duration:.85,ease:"power3.out"})}gsap.fromTo("[data-reveal]",{y:22,opacity:0},{y:0,opacity:1,duration:.7,stagger:.08,ease:"power2.out",clearProps:"all"});gsap.fromTo(".device",{y:25,opacity:0,rotate:2},{y:0,opacity:1,rotate:-7,duration:1,ease:"power3.out"});}
-document.addEventListener("astro:before-swap",clean);document.addEventListener("astro:page-load",start);start();
-</script></body></html>
+  import { gsap } from "gsap";
+  import { SplitText } from "gsap/SplitText";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import Lenis from "lenis";
+
+  gsap.registerPlugin(SplitText, ScrollTrigger);
+
+  let lenis: Lenis | undefined;
+  let split: SplitText | undefined;
+  let rafId = 0;
+  let floatTween: gsap.core.Tween | undefined;
+  let parallaxHandler: ((e: MouseEvent) => void) | undefined;
+  let tocObserver: IntersectionObserver | undefined;
+
+  const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function clean() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+    split?.revert();
+    split = undefined;
+    floatTween?.kill();
+    floatTween = undefined;
+    if (parallaxHandler) {
+      removeEventListener("mousemove", parallaxHandler);
+      parallaxHandler = undefined;
+    }
+    tocObserver?.disconnect();
+    tocObserver = undefined;
+    ScrollTrigger.getAll().forEach((t) => t.kill());
+    if (lenis) { lenis.destroy(); lenis = undefined; }
+  }
+
+  function initCopyButtons() {
+    document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", async () => {
+        const label = btn.querySelector("span");
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy ?? "");
+          if (label) {
+            const prev = label.textContent;
+            label.textContent = btn.dataset.copiedLabel ?? "Copied";
+            setTimeout(() => { label.textContent = prev; }, 1600);
+          }
+        } catch { /* clipboard unavailable */ }
+      });
+    });
+  }
+
+  function initToc() {
+    const links = document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]");
+    if (!links.length) return;
+    tocObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            links.forEach((l) =>
+              l.classList.toggle("active", l.getAttribute("href") === `#${entry.target.id}`),
+            );
+          }
+        });
+      },
+      { rootMargin: "-30% 0px -60% 0px" },
+    );
+    document.querySelectorAll("[data-toc-target]").forEach((el) => tocObserver?.observe(el));
+  }
+
+  function initHeader() {
+    const header = document.getElementById("site-header");
+    if (!header) return;
+    const onScroll = () => header.classList.toggle("scrolled", scrollY > 24);
+    onScroll();
+    addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  function start() {
+    clean();
+    initHeader();
+    initCopyButtons();
+    initToc();
+    if (reduced()) return;
+
+    if (document.body.dataset.page === "home") {
+      lenis = new Lenis({ duration: 1.05, smoothWheel: true });
+      const raf = (t: number) => {
+        if (!lenis) return;
+        lenis.raf(t);
+        rafId = requestAnimationFrame(raf);
+      };
+      rafId = requestAnimationFrame(raf);
+    }
+
+    const h = document.querySelector("[data-split]");
+    if (h) {
+      split = new SplitText(h, { type: "words", aria: "none" });
+      gsap.fromTo(
+        split.words,
+        { yPercent: 70, opacity: 0 },
+        { yPercent: 0, opacity: 1, stagger: 0.06, duration: 0.9, ease: "power3.out", delay: 0.1 },
+      );
+      h.setAttribute("aria-label", h.textContent?.trim() ?? "");
+    }
+
+    gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
+      gsap.fromTo(
+        el,
+        { y: 28, opacity: 0 },
+        {
+          y: 0, opacity: 1, duration: 0.85, ease: "power2.out",
+          scrollTrigger: { trigger: el, start: "top 90%", once: true },
+        },
+      );
+    });
+
+    const art = document.querySelector<HTMLElement>("[data-float]");
+    if (art) {
+      floatTween = gsap.to(art, { y: -12, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+      const stage = document.querySelector<HTMLElement>("[data-parallax-area]");
+      if (stage && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        const xTo = gsap.quickTo(art, "x", { duration: 0.9, ease: "power3.out" });
+        const rTo = gsap.quickTo(art, "rotation", { duration: 0.9, ease: "power3.out" });
+        parallaxHandler = (e: MouseEvent) => {
+          const r = stage.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width - 0.5;
+          xTo(px * 18);
+          rTo(px * 2.4);
+        };
+        addEventListener("mousemove", parallaxHandler, { passive: true });
+      }
+    }
+  }
+
+  document.addEventListener("astro:before-swap", clean);
+  document.addEventListener("astro:page-load", start);
+  start();
+</script>
+</body>
+</html>

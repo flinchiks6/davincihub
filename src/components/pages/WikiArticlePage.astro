@@ -1,0 +1,72 @@
+---
+import CodeBlock from "../CodeBlock.astro";
+import { ARTICLES, type Article, type Block } from "../../i18n/wiki";
+import { UI, url, type Lang } from "../../i18n/content";
+
+const { article, lang } = Astro.props as { article: Article; lang: Lang };
+const ui = UI[lang];
+const tx = article.text[lang];
+
+const headings = tx.blocks
+  .map((b, i) => ({ b, i }))
+  .filter(({ b }) => b.t === "h")
+  .map(({ b, i }) => ({ text: (b as Extract<Block, { t: "h" }>).text, id: `sec-${i}` }));
+
+const idx = ARTICLES.findIndex((a) => a.slug === article.slug);
+const prev = idx > 0 ? ARTICLES[idx - 1] : undefined;
+const next = idx < ARTICLES.length - 1 ? ARTICLES[idx + 1] : undefined;
+
+const warnPath1 = "M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z";
+---
+<section class="article-head">
+  <div class="wrap-wide">
+    <nav class="crumb" data-reveal aria-label="Breadcrumb">
+      <a href={url(lang, "wiki/")}>{ui.backToWiki}</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span>{tx.kicker}</span>
+    </nav>
+    <h1 class="h-page" data-split style="font-size:clamp(2.2rem,5vw,4rem)">{tx.title}</h1>
+    <p class="lead-text" data-reveal>{tx.intro}</p>
+  </div>
+</section>
+
+<div class="wrap-wide article-layout">
+  <aside class="toc" aria-label={ui.onThisPage}>
+    <p class="toc-title">{ui.contents}</p>
+    {headings.map((hd) => <a href={`#${hd.id}`} data-toc-link>{hd.text}</a>)}
+  </aside>
+
+  <article class="article-body">
+    {tx.blocks.map((b, i) =>
+      b.t === "h" ? (
+        <h2 id={`sec-${i}`} data-toc-target>{b.text}</h2>
+      ) : b.t === "p" ? (
+        <p>{b.text}</p>
+      ) : b.t === "list" ? (
+        <ul>{b.items.map((item) => <li>{item}</li>)}</ul>
+      ) : b.t === "code" ? (
+        <CodeBlock title={b.title ?? ""} code={b.code} copyLabel={ui.copy} copiedLabel={ui.copied} />
+      ) : b.t === "warn" ? (
+        <div class="callout warn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={warnPath1} /><path d="M12 9v4M12 17h.01" /></svg>
+          <p>{b.text}</p>
+        </div>
+      ) : (
+        <div class="callout note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-5M12 8h.01" /></svg>
+          <p>{b.text}</p>
+        </div>
+      ),
+    )}
+    <nav class="article-nav" aria-label={ui.contents}>
+      {prev ? (
+        <a class="btn btn-ghost btn-sm" href={url(lang, `wiki/${prev.slug}/`)}><span aria-hidden="true">←</span> {prev.text[lang].title}</a>
+      ) : <span></span>}
+      {next ? (
+        <a class="btn btn-ghost btn-sm" href={url(lang, `wiki/${next.slug}/`)}>{next.text[lang].title} <span aria-hidden="true">→</span></a>
+      ) : (
+        <a class="btn btn-ghost btn-sm" href={url(lang, "wiki/")}>{ui.backToWiki}<span aria-hidden="true">→</span></a>
+      )}
+    </nav>
+  </article>
+</div>

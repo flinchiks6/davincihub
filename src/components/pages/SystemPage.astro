@@ -1,0 +1,156 @@
+---
+import CodeBlock from "../CodeBlock.astro";
+import DistroIcon from "../DistroIcon.astro";
+import { BASE, REPOS, SYSTEM_PAGE_UI, UI, url, type HWStatus, type Lang, type SystemInfo } from "../../i18n/content";
+
+const { system, lang } = Astro.props as { system: SystemInfo; lang: Lang };
+const ui = UI[lang];
+const p = SYSTEM_PAGE_UI[lang];
+const s = system.text[lang];
+const distroName = system.id === "ubuntu" ? "ubuntu" : "arch";
+const statusLabel = system.statusKind === "available" ? ui.statusAvailable : ui.statusExperimental;
+const hwLabel: Record<HWStatus, string> = {
+  works: ui.hwWorks, partial: ui.hwPartial, broken: ui.hwBroken, unknown: ui.hwUnknown,
+};
+const warnPath = "M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z";
+---
+<section class:list={["sys-hero", system.id]}>
+  <div class="sys-hero-glow" aria-hidden="true"></div>
+  <div class="wrap-wide sys-hero-grid">
+    <div>
+      <nav class="crumb" data-reveal aria-label="Breadcrumb">
+        <a href={url(lang, "systems/")}>{p.backToSystems}</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <span>{system.name}</span>
+      </nav>
+      <h1 class="h-page" data-split>{system.name}</h1>
+      <p class="sys-tagline" data-reveal>{s.tagline}</p>
+      <p class="lead-text" data-reveal>{s.lead}</p>
+      <div class="page-head-actions" data-reveal>
+        <a class:list={["btn", system.id === "ubuntu" ? "btn-ubuntu" : "btn-arch"]} href={system.release} target="_blank" rel="noopener">
+          {ui.download} {system.version}<span class="arr" aria-hidden="true">↗</span>
+        </a>
+        <a class="btn btn-ghost" href={system.repo} target="_blank" rel="noopener">{ui.source}<span class="arr" aria-hidden="true">↗</span></a>
+        <a class="btn btn-ghost" href={url(lang, "wiki/installation/")}>{p.docs}</a>
+      </div>
+      <div class="sys-facts" data-reveal>
+        <span class="sys-distro-badge"><DistroIcon name={distroName} />{system.short}</span>
+        <span>v<b>{system.version}</b></span>
+        <span>{p.releaseDate}: <b>{s.releaseDate}</b></span>
+        <span>{p.kernel}: <b>{system.kernel}</b></span>
+        <span class:list={["pill", `pill-${system.id}`]}><i></i>{statusLabel}</span>
+      </div>
+    </div>
+    <div class="sys-hero-art">
+      <div class="art-glow" aria-hidden="true"></div>
+      <img data-float src={BASE + system.image} alt={`${system.name} — Xiaomi Mi 9T`} width="1200" height="1800" fetchpriority="high" />
+    </div>
+  </div>
+</section>
+
+<div class="wrap-wide detail-stack" style="padding-bottom:110px">
+
+  <!-- ABOUT + RELEASE -->
+  <div class="two-col" style="padding-bottom:0">
+    <section class="panel detail-section" id="about" data-reveal>
+      <div class="section-anchor"><span class="anchor-num">01</span><h2>{p.about}</h2></div>
+      {s.about.map((para) => <p>{para}</p>)}
+      <div class="callout warn" style="margin-bottom:0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={warnPath} /><path d="M12 9v4M12 17h.01" /></svg><p>{s.warning}</p>
+      </div>
+    </section>
+
+    <section class="panel detail-section" id="release" data-reveal>
+      <div class="section-anchor"><span class="anchor-num">02</span><h2>{p.download}</h2></div>
+      <dl class="meta-list">
+        {s.meta.map(([k, v], i) => (
+          <div class="meta-row"><dt>{k}</dt><dd class:list={{ mono: i === 6 }}>{v}</dd></div>
+        ))}
+      </dl>
+    </section>
+  </div>
+
+  <!-- COMPAT + ISSUES -->
+  <div class="two-col" style="padding-bottom:0">
+    <section class="panel detail-section" id="compatibility" data-reveal>
+      <div class="section-anchor"><span class="anchor-num">03</span><h2>{s.compatTitle}</h2></div>
+      <ul class="check-list">
+        {s.compat.map((item) => <li>{item}</li>)}
+      </ul>
+      <p style="margin-top:20px;font-size:12.5px;color:#888">
+        <a href={url(lang, "wiki/preparation/")} style="color:#fff;font-weight:550">{lang === "ru" ? "Подготовка устройства" : "Preparing the device"} →</a>
+      </p>
+    </section>
+
+    <section class="panel detail-section" id="issues" data-reveal>
+      <div class="section-anchor"><span class="anchor-num">04</span><h2>{s.issuesTitle}</h2></div>
+      <ul class="check-list issues-list">
+        {s.issues.map((item) => <li>{item}</li>)}
+      </ul>
+      <p style="margin-top:20px;font-size:12.5px;color:#888">
+        <a href={system.issues} target="_blank" rel="noopener" style="color:#fff;font-weight:550">{p.reportIssue} ↗</a>
+      </p>
+    </section>
+  </div>
+
+  <!-- HARDWARE -->
+  <section class="panel detail-section" id="hardware" data-reveal>
+    <div class="section-anchor"><span class="anchor-num">05</span><h2>{p.hardware}</h2></div>
+    <div class="hw-list">
+      {s.hardware.map((row) => (
+        <div class="hw-row">
+          <span class:list={["hw-dot", row.status]} aria-hidden="true"></span>
+          <span class="hw-name">{row.name}<span class:list={["hw-status", row.status]}>{hwLabel[row.status]}</span></span>
+          <span class="hw-note">{row.note}</span>
+        </div>
+      ))}
+    </div>
+    <p style="margin-top:18px;font-size:12.5px;color:#888">{p.hardwareNote}</p>
+  </section>
+
+  <!-- INSTALL -->
+  <section class="panel detail-section" id="installation" data-reveal>
+    <div class="section-anchor"><span class="anchor-num">06</span><h2>{s.installTitle}</h2></div>
+    <p>{s.installIntro}</p>
+    <ol class="steps">
+      {s.installSteps.map((step) => <li>{step}</li>)}
+    </ol>
+    <p style="margin-top:18px">
+      <a class="btn btn-primary btn-sm" href={REPOS.installerLatest} target="_blank" rel="noopener">DavinciHUB Installer<span class="arr" aria-hidden="true">↗</span></a>
+    </p>
+    <div class="section-anchor" id="manual" style="margin-top:34px">
+      <h2 style="font-size:1.25rem">{s.manualTitle}</h2>
+    </div>
+    <p style="font-size:13px;color:#9a9a9a">{p.manualNote} <a href={REPOS.flashScript} target="_blank" rel="noopener" style="color:#fff;text-decoration:underline;text-underline-offset:3px">flash.py ↗</a></p>
+    <CodeBlock title={system.archiveName} code={system.manualCommands} copyLabel={ui.copy} copiedLabel={ui.copied} />
+    <div class="callout warn" style="margin-bottom:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={warnPath} /><path d="M12 9v4M12 17h.01" /></svg><p>{p.warningInstall}</p></div>
+  </section>
+
+  <!-- FIRST BOOT -->
+  <section class="panel detail-section" id="firstboot" data-reveal>
+    <div class="section-anchor"><span class="anchor-num">07</span><h2>{s.firstBootTitle}</h2></div>
+    {s.firstBoot.map((para) => <p>{para}</p>)}
+    {s.firstBootCode && <CodeBlock title={s.firstBootCode.title} code={s.firstBootCode.code} copyLabel={ui.copy} copiedLabel={ui.copied} />}
+    <p style="margin-top:6px;display:flex;flex-wrap:wrap;gap:10px">
+      <a class="btn btn-ghost btn-sm" href={url(lang, "wiki/troubleshooting/")}>{p.troubleshooting}<span aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost btn-sm" href={url(lang, "wiki/recovery/")}>{lang === "ru" ? "Возврат на Android" : "Returning to Android"}<span aria-hidden="true">→</span></a>
+    </p>
+  </section>
+
+  <!-- DOWNLOAD STRIP -->
+  <section class="panel detail-section" id="download" data-reveal>
+    <div class="section-anchor"><span class="anchor-num">08</span><h2>{s.downloadsTitle}</h2></div>
+    <div class="dl-item" style="border:0;background:none;padding:0">
+      <span class:list={["dl-icon", system.id]}><DistroIcon name={distroName} /></span>
+      <div>
+        <h3>{system.archiveName}</h3>
+        <p class="dl-meta">v{system.version} · {system.archiveSize} · {s.releaseDate}</p>
+      </div>
+      <div class="dl-actions">
+        <a class:list={["btn", "btn-sm", system.id === "ubuntu" ? "btn-ubuntu" : "btn-arch"]} href={system.release} target="_blank" rel="noopener">{ui.download} ↗</a>
+        <a class="btn btn-ghost btn-sm" href={system.releases} target="_blank" rel="noopener">{lang === "ru" ? "Все релизы" : "All releases"}</a>
+      </div>
+    </div>
+  </section>
+</div>
+

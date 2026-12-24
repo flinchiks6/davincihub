@@ -1,8 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-const base=import.meta.env.BASE_URL;
+import HomePage from "../components/pages/HomePage.astro";
+import { HOME } from "../i18n/content";
 ---
-<BaseLayout title="Твой Mi 9T. Твоя система. Твой выбор." active="home" page="home">
-<div class="wrap"><section class="hero"><div><div class="eyebrow" data-reveal>XIAOMI MI 9T · DAVINCI</div><h1 data-split>Твой Mi 9T.<br/><span class="accent">Твоя система.</span></h1><p class="lead" data-reveal>DavinciHUB — пространство альтернативных операционных систем для Xiaomi Mi 9T, с документацией, инструментами и материалами сообщества.</p><div class="actions" data-reveal><a class="btn primary" href={base+"systems/"}>Изучить прошивки ↗</a><a class="btn secondary" href={base+"wiki/"}>Открыть Wiki →</a></div></div><div class="device-stage"><div class="glow"></div><div class="device"><div class="camera"></div><div class="screen"><div class="screen-label"><small>DAVINCI / HUB</small><br/>Choose<br/>your OS.</div></div></div><div class="float"><b>davinci</b> · one device, many systems</div></div></section>
-<section class="section"><div class="section-head"><div><div class="kicker">01 / SYSTEMS</div><h2>Операционные системы</h2></div><p class="desc">Выбирай систему, изучай её возможности и проверяй известные ограничения перед установкой.</p></div><div class="cards"><a class="card" href={base+"systems/ubuntu/"} data-reveal><small>LINUX · GNOME</small><h3>Ubuntu-Davinci</h3><p>Ubuntu 24.04 LTS с GNOME для Xiaomi Mi 9T. Рабочая сборка с известными ограничениями.</p><span class="card-link">О системе ↗</span></a><a class="card" href={base+"systems/arch/"} data-reveal><small>LINUX · KDE PLASMA</small><h3>Arch-Davinci</h3><p>Экспериментальная ARM64-сборка Arch Linux с KDE Plasma для davinci.</p><span class="card-link">О системе ↗</span></a></div><div class="strip"><div><strong>Всё необходимое — в одном месте</strong><p>Образы систем, DavinciHUB Installer и полезные материалы.</p></div><a class="btn secondary" href={base+"downloads/"}>Центр загрузок ↗</a></div></section></div>
+<BaseLayout lang="ru" title={HOME.ru.titleTop + " " + HOME.ru.titleBottom} description={HOME.ru.lead} active="home" page="home">
+  <HomePage lang="ru" />
 </BaseLayout>

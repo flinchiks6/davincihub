@@ -1,0 +1,5 @@
+---
+import { DISTRO_PATHS } from "./distro-icons";
+const { name, class: cls = "" } = Astro.props as { name: keyof typeof DISTRO_PATHS; class?: string };
+---
+<svg class={cls} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={DISTRO_PATHS[name]}/></svg>
